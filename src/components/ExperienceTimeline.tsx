@@ -58,7 +58,7 @@ export function ExperienceTimeline({ playClick, playHover }: ExperienceTimelineP
           
           {experiences.map((exp, idx) => (
             <div 
-              key={exp.role}
+              key={`${exp.role}-${exp.company}`}
               onMouseEnter={playHover}
               className="relative group"
             >

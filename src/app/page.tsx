@@ -265,6 +265,63 @@ export default function Home() {
     };
   }, []);
 
+  // 5. Keyboard arrow navigation (Left / Right keys)
+  useEffect(() => {
+    if (isLoading) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore keypresses if user is typing in forms or if modal is open
+      if (
+        document.activeElement?.tagName === 'INPUT' || 
+        document.activeElement?.tagName === 'TEXTAREA' ||
+        isResumeOpen
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        playClick();
+        const currentIndex = Math.min(8, Math.max(0, Math.round((currentScrollRef.current / maxScrollY) * 8)));
+        const nextIndex = Math.min(currentIndex + 1, 8);
+        scrollToSection(nextIndex);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        playClick();
+        const currentIndex = Math.min(8, Math.max(0, Math.round((currentScrollRef.current / maxScrollY) * 8)));
+        const nextIndex = Math.max(currentIndex - 1, 0);
+        scrollToSection(nextIndex);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isLoading, maxScrollY, isResumeOpen, playClick]);
+
+  // 6. Auto-scroll to section on element focus (accessibility/tab support)
+  useEffect(() => {
+    if (isLoading) return;
+
+    const handleFocusIn = (e: FocusEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target) return;
+
+      const sectionElements = document.querySelectorAll('[data-section-idx]');
+      sectionElements.forEach((el) => {
+        if (el.contains(target)) {
+          const idxAttr = el.getAttribute('data-section-idx');
+          if (idxAttr !== null) {
+            const index = parseInt(idxAttr, 10);
+            scrollToSection(index);
+          }
+        }
+      });
+    };
+
+    window.addEventListener('focusin', handleFocusIn);
+    return () => window.removeEventListener('focusin', handleFocusIn);
+  }, [isLoading]);
+
   // Hill Climb Winding Road Height profile logic (Y in pixels from road base)
   const getRoadY = (xVw: number) => {
     if (xVw < 25 || xVw > 825) return 60;
@@ -676,6 +733,7 @@ export default function Home() {
                       pointerEvents: opacity > 0.15 ? 'auto' : 'none'
                     }}
                     className="flex items-center justify-center pt-8 pb-32 md:pb-36"
+                    data-section-idx={idx}
                   >
                     <div className="w-full h-full flex items-center justify-center">
                       {sect.component}
@@ -941,23 +999,23 @@ export default function Home() {
 
           {/* Bottom Cockpit HUD Dashboard (Gauges, Navigation Buttons, Gear, Engine Switch) */}
           <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 pointer-events-auto select-none flex items-center justify-center">
-            <div className="glass bg-surface/85 border border-white/10 rounded-2xl flex items-center gap-3.5 px-4 py-2 shadow-2xl shadow-black/60 w-[380px] h-[76px] transition-all duration-300">
+            <div className="glass bg-surface/85 border border-white/10 rounded-2xl flex items-center gap-2 sm:gap-3.5 px-3 sm:px-4 py-1.5 sm:py-2 shadow-2xl shadow-black/60 w-auto max-w-[95vw] h-[60px] sm:h-[76px] transition-all duration-300">
               
               {/* Prev Button */}
               <button
                 onMouseEnter={playHover}
                 onClick={handlePrevClick}
-                className="w-9 h-9 rounded-full bg-surface/50 hover:bg-stroke/60 hover:scale-105 active:scale-95 flex items-center justify-center text-text-primary transition-all duration-200 cursor-pointer border border-white/10 shrink-0"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface/50 hover:bg-stroke/60 hover:scale-105 active:scale-95 flex items-center justify-center text-text-primary transition-all duration-200 cursor-pointer border border-white/10 shrink-0"
                 title="Previous Section"
               >
-                <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                 </svg>
               </button>
 
               {/* Left Panel: Circular Speed/RPM Dial */}
-              <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
-                <svg width="48" height="48" viewBox="0 0 48 48" className="transform -rotate-90">
+              <div className="relative w-9 h-9 sm:w-12 sm:h-12 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 48 48" className="w-full h-full transform -rotate-90">
                   <circle cx="24" cy="24" r="20" stroke="#252d3d" strokeWidth="3" fill="none" opacity="0.3" />
                   <circle 
                     cx="24" cy="24" r="20" 
@@ -970,8 +1028,8 @@ export default function Home() {
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                  <span className="text-[12px] font-bold font-mono text-text-primary tabular-nums">{speedMph}</span>
-                  <span className="text-[5px] text-muted uppercase font-mono tracking-tight font-semibold mt-0.5">MPH</span>
+                  <span className="text-[10px] sm:text-[12px] font-bold font-mono text-text-primary tabular-nums">{speedMph}</span>
+                  <span className="text-[4px] sm:text-[5px] text-muted uppercase font-mono tracking-tight font-semibold mt-0.5">MPH</span>
                 </div>
               </div>
 
@@ -982,18 +1040,19 @@ export default function Home() {
                   playClick();
                   toggleMute();
                 }}
-                className="w-11 h-11 rounded-full bg-gradient-to-br from-[#ef233c] to-[#9b2226] border-2 border-zinc-700 shadow-[0_0_12px_rgba(239,35,60,0.3)] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden group shrink-0"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#ef233c] to-[#9b2226] border-2 border-zinc-700 shadow-[0_0_12px_rgba(239,35,60,0.3)] flex flex-col items-center justify-center cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 relative overflow-hidden group shrink-0"
                 title="Ignition Start/Stop"
               >
                 {!isMuted && (
                   <span className="absolute inset-0 rounded-full border border-red-400 animate-ping opacity-75" />
                 )}
-                <span className="text-[5.5px] text-zinc-300 font-bold tracking-widest font-mono leading-none">ENG</span>
-                <span className="text-[9px] text-white font-black tracking-wider font-mono leading-none">START</span>
+                <span className="text-[4.5px] sm:text-[5.5px] text-zinc-300 font-bold tracking-widest font-mono leading-none">ENG</span>
+                <span className="text-[7.5px] sm:text-[9px] text-white font-black tracking-wider font-mono leading-none">START</span>
+                <span className="text-[5.5px] sm:text-[7px] text-red-300/80 font-bold tracking-tighter mt-0.5">STOP</span>
               </button>
 
               {/* Right Panel: Digital LCD Diagnostic LED Panel */}
-              <div className="border border-[#2d6a4f]/40 bg-[#06140b] rounded px-2.5 py-1 flex flex-col justify-center leading-normal w-28 h-[46px] font-mono text-[9px] text-[#4ade80] shadow-[inset_0_0_6px_rgba(74,222,128,0.2)] shrink-0">
+              <div className="hidden sm:flex border border-[#2d6a4f]/40 bg-[#06140b] rounded px-2.5 py-1 flex-col justify-center leading-normal w-28 h-[46px] font-mono text-[9px] text-[#4ade80] shadow-[inset_0_0_6px_rgba(74,222,128,0.2)] shrink-0">
                 <div className="flex justify-between items-baseline">
                   <span className="text-[7.5px] text-[#4ade80]/60">GEAR:</span>
                   <span className="font-bold text-[10px] animate-pulse">[{gear}]</span>
@@ -1008,10 +1067,10 @@ export default function Home() {
               <button
                 onMouseEnter={playHover}
                 onClick={handleNextClick}
-                className="w-9 h-9 rounded-full bg-surface/50 hover:bg-stroke/60 hover:scale-105 active:scale-95 flex items-center justify-center text-text-primary transition-all duration-200 cursor-pointer border border-white/10 shrink-0"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface/50 hover:bg-stroke/60 hover:scale-105 active:scale-95 flex items-center justify-center text-text-primary transition-all duration-200 cursor-pointer border border-white/10 shrink-0"
                 title="Next Section"
               >
-                <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-4.5 sm:h-4.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                 </svg>
               </button>
