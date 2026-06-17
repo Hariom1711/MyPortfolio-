@@ -1,0 +1,56 @@
+======================================================================
+HARIOM OJHA
+Full Stack Developer & AI Systems Architect
+======================================================================
+Email: omhari998@gmail.com
+Location: India
+GitHub: https://github.com/hariomojha
+LinkedIn: https://linkedin.com/in/hariomojha
+Portfolio: http://localhost:3000/ (Local Dev host)
+======================================================================
+
+PROFESSIONAL SUMMARY
+----------------------------------------------------------------------
+High-performance Full Stack Developer and AI Systems Architect with 
+3+ years of experience engineering scalable web architectures, 
+interactive WebGL graphics, and robust AI systems. Expert in 
+developing Next.js App Router applications, structuring Node.js 
+microservices, and integrating Large Language Models (LLMs).
+
+TECHNICAL SKILLS
+----------------------------------------------------------------------
+* Frontend:   React.js, Next.js, TypeScript, Tailwind CSS, Redux, 
+              Framer Motion, GSAP, WebGL
+* Backend:    Node.js, Express.js, Socket.io, REST APIs
+* Databases:  PostgreSQL, MongoDB, Redis
+* Cloud/Dev:  Vercel, Git, Twilio API, OpenAI & Grok API, Google Maps API
+
+PROFESSIONAL EXPERIENCE
+----------------------------------------------------------------------
+FULL STACK ENGINEER | Mindcom Group
+2024 - Present
+* Collaborated on developing Mindcom HRMS (Human Resource Management 
+  System) enterprise SaaS and Mindcom E-Commerce platforms.
+* Designed and optimized complex database schemas (PostgreSQL, MongoDB) 
+  and managed centralized state management pipelines using Redux.
+* Achieved a 30% reduction in dashboard load latencies by implementing 
+  Next.js Server Components, server-side caching, and index structures.
+* Handled integration of internal API gateways and third-party gateways.
+
+AI SOFTWARE ENGINEER & CREATIVE DEVELOPER | Freelance
+2023 - Present
+* Shipped high-end production applications including:
+  - HealSync AI: Healthcare patient coordinator (healsyncai.online)
+  - AIJobSync: AI-powered ATS resume diagnostics (aijobsync.com)
+  - Velorah Salon: Wellness reservation portal (eleven-11-lake.vercel.app)
+  - LuxeHaven Estates: Real estate locator (real-estate-murex-zeta.vercel.app)
+* Engineered real-time semantic analysis pipelines utilizing OpenAI & Grok 
+  APIs to scan candidate files against job descriptions.
+* Developed custom WebGL components (Three.js warp-tunnels and canvas-based 
+  3D particle meshes) for premium interactive landing pages.
+
+EDUCATION
+----------------------------------------------------------------------
+B.Tech in Computer Science & Engineering
+Specialized in Web Architectures & Data Structures
+======================================================================
